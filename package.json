@@ -1,0 +1,42 @@
+{
+  "name": "muse-studio-mcp",
+  "version": "0.1.0",
+  "description": "Let Claude Code order images, videos and research from your own Meta Muse app, free plan included. No browser automation, no cookies.",
+  "type": "module",
+  "bin": {
+    "muse-studio-mcp": "bin/muse-studio.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "docs",
+    "README.md",
+    "README.pt-BR.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test --test-timeout=30000"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gabrielferlqz/muse-studio-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "claude-code",
+    "muse",
+    "meta-ai",
+    "video-generation",
+    "image-generation",
+    "reels"
+  ]
+}
