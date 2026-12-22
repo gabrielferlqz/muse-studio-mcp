@@ -168,10 +168,12 @@ async function run(lock, { port, publicUrl, maxUpload, leaseMs, maxDeliveries, i
     res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers })
     res.end(JSON.stringify(body))
   }
-  // Refuse without reading the body: answer, then drop the connection.
+  // Refuse without waiting for the body: answer at once and discard what still arrives for a moment.
+  // Closing right away would make the sender see a broken connection instead of the reason.
   const refuse = (req, res, status, error) => {
-    res.once('finish', () => setTimeout(() => req.destroy(), 200).unref())
-    send(res, status, { error }, { connection: 'close' })
+    res.once('finish', () => { if (!req.complete) setTimeout(() => { if (!req.complete) req.destroy() }, 2000).unref() })
+    send(res, status, { error })
+    req.resume()
   }
   const bucket = (max) => { let t = []; return () => { const n = Date.now(); t = t.filter((x) => n - x < 60_000); return t.length < max && !!t.push(n) } }
   const okBucket = bucket(240)

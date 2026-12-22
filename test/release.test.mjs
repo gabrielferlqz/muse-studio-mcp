@@ -111,3 +111,14 @@ test('a redelivered job tells Muse to wait for a generation still running', asyn
   const again = await open(t)
   assert.match((await again.m('next_job')).text, /still (being generated|generating|running)/i)
 })
+
+test('the reason for a refusal reaches the sender, even with a large file still being sent', async (t) => {
+  const w = await world(t)
+  await w.ask('muse_video', { prompt: 'x' })
+  const u = uploadUrl((await w.m('next_job')).text)
+  for (let i = 0; i < 5; i++) {
+    const r = await fetch(`${u}/f`, { method: 'PUT', body: Buffer.alloc(8 * 1024 * 1024), headers: { 'content-type': 'multipart/form-data; boundary=x' } })
+    assert.equal(r.status, 415)
+    assert.match((await r.json()).error, /raw file/)
+  }
+})
